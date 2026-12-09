@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	goslack "github.com/slack-go/slack"
 )
@@ -57,7 +58,6 @@ func (c *realClient) UploadFiles(channelID, threadTS, initialComment string, fil
 	}
 
 	form := url.Values{
-		"token":      {c.token},
 		"files":      {string(itemsJSON)},
 		"channel_id": {channelID},
 	}
@@ -68,7 +68,7 @@ func (c *realClient) UploadFiles(channelID, threadTS, initialComment string, fil
 		form.Set("initial_comment", initialComment)
 	}
 
-	resp, err := http.PostForm(c.apiBase+"files.completeUploadExternal", form)
+	resp, err := postFormWithToken(c.apiBase+"files.completeUploadExternal", c.token, form)
 	if err != nil {
 		return nil, fmt.Errorf("completeUploadExternal POST failed: %w", err)
 	}
@@ -94,8 +94,7 @@ type uploadURLInfo struct {
 }
 
 func getUploadURLExternal(apiBase, token, filename string, size int64) (*uploadURLInfo, error) {
-	resp, err := http.PostForm(apiBase+"files.getUploadURLExternal", url.Values{
-		"token":    {token},
+	resp, err := postFormWithToken(apiBase+"files.getUploadURLExternal", token, url.Values{
 		"filename": {filename},
 		"length":   {strconv.FormatInt(size, 10)},
 	})
@@ -149,4 +148,17 @@ func fileSize(path string) (int64, error) {
 		return 0, err
 	}
 	return st.Size(), nil
+}
+
+// postFormWithToken POSTs a urlencoded form with the token in an
+// "Authorization: Bearer" header rather than a "token" form field (see
+// HTTPClient for why).
+func postFormWithToken(endpoint, token string, form url.Values) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodPost, endpoint, strings.NewReader(form.Encode()))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Authorization", "Bearer "+token)
+	return HTTPClient().Do(req)
 }

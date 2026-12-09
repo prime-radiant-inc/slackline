@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 
 	"github.com/prime-radiant-inc/slackline/config"
 	"github.com/prime-radiant-inc/slackline/errs"
@@ -49,7 +48,7 @@ func runAuthStatus(cmd *cobra.Command, args []string) error {
 		botAPI = slackpkg.NewClient(cfg.Bot.BotToken)
 	}
 	var appAPI slackpkg.AppTokenAPI
-	if cfg.Bot.AppToken != "" && strings.HasPrefix(cfg.Bot.AppToken, "xapp-") {
+	if slackpkg.TokenMatchesKind(cfg.Bot.AppToken, "xapp-") {
 		appAPI = slackpkg.NewAppClient(cfg.Bot.AppToken)
 	}
 
@@ -82,7 +81,7 @@ func runAuthStatusWithAPIs(cfg *config.Config, cfgPath string, botAPI slackpkg.S
 
 	appStatus := "(not configured)"
 	if cfg.Bot.AppToken != "" {
-		if strings.HasPrefix(cfg.Bot.AppToken, "xapp-") {
+		if slackpkg.TokenMatchesKind(cfg.Bot.AppToken, "xapp-") {
 			if appAPI == nil {
 				appStatus = "(invalid: app token validator unavailable)"
 			} else if err := appAPI.OpenSocketMode(context.Background()); err != nil {

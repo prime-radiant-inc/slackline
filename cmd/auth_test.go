@@ -133,3 +133,25 @@ func TestAuthWhoamiWithAPI_AuthFailureUsesAuthError(t *testing.T) {
 		t.Fatalf("code = %d, want %d", se.Code, errs.Auth)
 	}
 }
+
+func TestAuthStatusWithAPIs_VaultSurrogateAppTokenValidates(t *testing.T) {
+	cfg := &config.Config{
+		Bot: config.Bot{
+			BotToken: "hsurr:bot-surrogate-0001",
+			AppToken: "hsurr:app-surrogate-0002",
+		},
+	}
+	botAPI := &fakeSlackAPI{authResp: &goslack.AuthTestResponse{Team: "T", TeamID: "T1", User: "muse"}}
+	appAPI := &fakeAppTokenAPI{}
+	var out bytes.Buffer
+
+	if err := runAuthStatusWithAPIs(cfg, "/tmp/config.json", botAPI, appAPI, &out); err != nil {
+		t.Fatalf("runAuthStatusWithAPIs failed: %v", err)
+	}
+	if appAPI.calls != 1 {
+		t.Fatalf("OpenSocketMode calls = %d, want 1", appAPI.calls)
+	}
+	if strings.Contains(out.String(), "invalid") {
+		t.Fatalf("surrogate tokens should validate, got:\n%s", out.String())
+	}
+}

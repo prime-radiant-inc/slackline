@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+- Every Slack Web API call now authenticates with an `Authorization: Bearer` header instead of a `token` form field (or query parameter). A custom `http.Client` transport moves the token for slack-go's calls, including the app token's `apps.connections.open`, and `files.getUploadURLExternal` / `files.completeUploadExternal` set the header directly. Real tokens behave as before; credential proxies that swap a surrogate in the `Authorization` header (for example a secrets vault issuing `hsurr:...` strings) now work for both tokens.
+- Token prefix checks in `auth status` and `init` accept opaque tokens that carry no Slack prefix, such as vault surrogates. A token with the wrong Slack prefix (for example an `xoxb-` token in the app-token slot) is still rejected.
+
 ### Fixed
 - `slackline read --thread` on a thread longer than one page (about 100 replies) returned the oldest replies, out of order, with the thread parent repeated once per page. It now returns the newest `--limit` messages in chronological order with no repeats. (PRI-3813)
 

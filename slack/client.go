@@ -19,7 +19,7 @@ type realClient struct {
 // NewClient returns a SlackAPI backed by a real slack-go client.
 func NewClient(botToken string) SlackAPI {
 	return &realClient{
-		Client:  goslack.New(botToken),
+		Client:  goslack.New(botToken, goslack.OptionHTTPClient(HTTPClient())),
 		apiBase: "https://slack.com/api/",
 		token:   botToken,
 	}
@@ -28,7 +28,7 @@ func NewClient(botToken string) SlackAPI {
 // NewAppClient returns the app-token API surface used for Socket Mode checks.
 func NewAppClient(appToken string) AppTokenAPI {
 	return &realClient{
-		Client: goslack.New("", goslack.OptionAppLevelToken(appToken)),
+		Client: goslack.New("", goslack.OptionAppLevelToken(appToken), goslack.OptionHTTPClient(HTTPClient())),
 	}
 }
 
