@@ -49,14 +49,14 @@ func readEnvInputs() (*initEnvInputs, error) {
 			Detail: "set both SLACKLINE_BOT_TOKEN and SLACKLINE_APP_TOKEN for non-interactive mode",
 		}
 	}
-	if !strings.HasPrefix(bot, "xoxb-") {
+	if !slackpkg.TokenMatchesKind(bot, "xoxb-") {
 		return nil, &errs.SlackError{
 			Code:   errs.Usage,
 			Err:    errs.CodeInvalidToken,
 			Detail: "SLACKLINE_BOT_TOKEN must start with 'xoxb-'",
 		}
 	}
-	if !strings.HasPrefix(app, "xapp-") {
+	if !slackpkg.TokenMatchesKind(app, "xapp-") {
 		return nil, &errs.SlackError{
 			Code:   errs.Usage,
 			Err:    errs.CodeInvalidToken,
@@ -77,7 +77,7 @@ func readInteractiveInitInputs(stdin io.Reader, output io.Writer) (*initEnvInput
 	if err != nil {
 		return nil, err
 	}
-	if !strings.HasPrefix(botToken, "xoxb-") {
+	if !slackpkg.TokenMatchesKind(botToken, "xoxb-") {
 		return nil, &errs.SlackError{
 			Code:   errs.Usage,
 			Err:    errs.CodeInvalidToken,
@@ -89,7 +89,7 @@ func readInteractiveInitInputs(stdin io.Reader, output io.Writer) (*initEnvInput
 	if err != nil {
 		return nil, err
 	}
-	if !strings.HasPrefix(appToken, "xapp-") {
+	if !slackpkg.TokenMatchesKind(appToken, "xapp-") {
 		return nil, &errs.SlackError{
 			Code:   errs.Usage,
 			Err:    errs.CodeInvalidToken,

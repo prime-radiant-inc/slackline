@@ -11,6 +11,7 @@ import (
 	"strings"
 	"syscall"
 
+	slackpkg "github.com/prime-radiant-inc/slackline/slack"
 	goslack "github.com/slack-go/slack"
 	"github.com/slack-go/slack/slackevents"
 	"github.com/slack-go/slack/socketmode"
@@ -48,7 +49,7 @@ type ListenerOptions struct {
 // botToken is the xoxb- token; appToken is the xapp- token.
 // botUserID and botID are used to filter self-messages.
 func NewListener(botToken, appToken, botUserID, botID string, opts ListenerOptions, out, status io.Writer) *Listener {
-	api := goslack.New(botToken, goslack.OptionAppLevelToken(appToken))
+	api := goslack.New(botToken, goslack.OptionAppLevelToken(appToken), goslack.OptionHTTPClient(slackpkg.HTTPClient()))
 	sm := socketmode.New(api)
 	outputFormat := opts.OutputFormat
 	if outputFormat == "" {

@@ -143,3 +143,16 @@ func TestReadSecretLineRejectsNonTTYInput(t *testing.T) {
 		t.Fatalf("err = %#v, want non_tty_secret_input SlackError", err)
 	}
 }
+
+func TestReadEnvInputs_VaultSurrogatesAccepted(t *testing.T) {
+	t.Setenv("SLACKLINE_BOT_TOKEN", "hsurr:bot")
+	t.Setenv("SLACKLINE_APP_TOKEN", "hsurr:app")
+
+	inputs, err := readEnvInputs()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if inputs.botToken != "hsurr:bot" || inputs.appToken != "hsurr:app" {
+		t.Errorf("inputs = %+v", inputs)
+	}
+}
